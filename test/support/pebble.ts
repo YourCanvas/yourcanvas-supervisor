@@ -27,6 +27,7 @@ async function program(name: "pebble" | "pebble-challtestsrv"): Promise<string> 
   const dir = process.env.YCE_PEBBLE_DIR ?? path.join(tmpdir(), `yc-pebble-${VERSION}`);
   const file = path.join(dir, name);
   if (existsSync(file)) return file;
+  if (!import.meta.main) throw new Error("Run pnpm test:prepare before the offline tests to install Pebble.");
   const archive = `${name}-${platform()}`;
   const sha = SHA256[archive];
   if (!sha) throw new Error(`Pebble ${VERSION} has no release pinned here for ${platform()}.`);
@@ -139,3 +140,5 @@ export async function pebble(t: test.TestContext, { validitySeconds = 7_776_000 
 }
 
 export const leaf = (chain: string) => `${chain.split("-----END CERTIFICATE-----")[0]}-----END CERTIFICATE-----\n`;
+
+if (import.meta.main) await Promise.all([program("pebble"), program("pebble-challtestsrv")]);

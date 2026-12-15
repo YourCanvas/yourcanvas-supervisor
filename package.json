@@ -12,6 +12,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "yourcanvas-comments",
+    "test:prepare": "node test/support/pebble.ts",
     "test": "node --import ./test/support/sandbox.ts --test 'test/*.test.ts' 'krun/test/*.test.ts'",
     "test:heavy": "node --test --test-concurrency=1 'test/heavy/*.heavy.ts'",
     "test:krun:heavy": "node --test --test-concurrency=1 --test-timeout=2700000 'krun/test/*.heavy.ts'"

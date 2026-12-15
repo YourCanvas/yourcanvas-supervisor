@@ -36,5 +36,7 @@ jobs:
         working-directory: repo
       - run: pnpm lint
         working-directory: repo
+      - run: pnpm test:prepare
+        working-directory: repo
       - run: pnpm test
         working-directory: repo

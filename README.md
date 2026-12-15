@@ -35,8 +35,11 @@ Use Node 26 or later and pnpm 12. The fast tests simulate both engines and the v
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm lint
+pnpm test:prepare
 pnpm test
 ```
+
+The preparation step downloads the two pinned Let's Encrypt Pebble tools and verifies their checksums. The certificate tests use them locally. To work offline, set `YCE_PEBBLE_DIR` to a directory containing both tools before preparing and running the tests.
 
 ## Run a home from source
 
