@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in Your Canvas does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting. Leave out anything personal, such as names, mail or pairing links. A security issue goes to [SECURITY.md](https://github.com/YourCanvas/yourcanvas-supervisor/blob/main/SECURITY.md) instead, never here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: |
+        1. Open the canvas
+        2. Add the Weather widget
+  - type: input
+    id: release
+    attributes:
+      label: Your Canvas release
+      description: The release your app runs, if you know it.
+      placeholder: 0.0.38
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it runs
+      multiple: true
+      options:
+        - Mac
+        - Windows
+        - Linux desktop
+        - Linux home server
+        - Browser or phone
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Export diagnosis in the app's Help menu takes out passwords, keys, names and addresses first. Paste the part that matters.
+      render: text

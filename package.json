@@ -1,0 +1,27 @@
+{
+  "name": "yourcanvas-supervisor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Your Canvas supervisor: starts and watches both engines and is the one front door for a client.",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "yourcanvas-comments",
+    "test": "node --import ./test/support/sandbox.ts --test 'test/*.test.ts' 'krun/test/*.test.ts'",
+    "test:heavy": "node --test --test-concurrency=1 'test/heavy/*.heavy.ts'",
+    "test:krun:heavy": "node --test --test-concurrency=1 --test-timeout=2700000 'krun/test/*.heavy.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "ajv": "8.20.0",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@yourcanvas/protocol": "https://github.com/YourCanvas/yourcanvas-protocol/releases/download/v0.1.145/yourcanvas-protocol-0.1.145.tgz"
+  }
+}

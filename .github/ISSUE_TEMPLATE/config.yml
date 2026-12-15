@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Request a source
+    url: https://github.com/YourCanvas/yourcanvas-gallery/issues/new?template=request-source.yml
+    about: A site or service you want on your canvas.
+  - name: Share a source or widget you made
+    url: https://github.com/YourCanvas/yourcanvas-gallery/issues/new/choose
+    about: The gallery takes them, with a review by the team.
+  - name: Report a security issue
+    url: https://github.com/YourCanvas/yourcanvas-supervisor/blob/main/SECURITY.md
+    about: Please report it privately, never in a public issue.
+  - name: Questions and help
+    url: https://github.com/YourCanvas/yourcanvas/blob/main/SUPPORT.md
+    about: Send feedback in the app's Help menu reaches us directly.

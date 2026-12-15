@@ -1,0 +1,24 @@
+YourCanvas supervisor
+Copyright (C) 2026 The YourCanvas authors
+
+Except where a directory or file says otherwise below, this program is free
+software: you can redistribute it and/or modify it under the terms of the GNU
+Affero General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version.
+
+Additional permissions under section 7 of the GNU Affero General Public
+License apply: see LICENSE-APP-STORE and LICENSE-EXTENSIONS.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+details.
+
+You should have received a copy of the GNU Affero General Public License along
+with this program (see LICENSE). If not, see <https://www.gnu.org/licenses/>.
+
+The word list in src/recovery-words is BIP-39's, under its own LICENSE in that
+directory (MIT).
+
+"YourCanvas" and the YourCanvas logo are trademarks. These licenses do not
+grant permission to use them.

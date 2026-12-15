@@ -1,0 +1,42 @@
+# Read from GitHub's list of the pull request's commits (up to 250), so nothing of the pull request is checked out or run.
+# On a runner of GitHub's, never one of our own, as a stranger's pull request runs it.
+name: dco
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  dco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Every commit is signed off by its author
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2016
+          missing=$(gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '
+            .[] | select((.parents | length) < 2) | .commit as $c
+            | ($c.author.email | ascii_downcase) as $email
+            | select([$c.message | scan("(?m)^Signed-off-by: *(.*?) *<([^>]*)> *$")]
+                | any(.[0] == $c.author.name and (.[1] | ascii_downcase) == $email) | not)
+            | "\(.sha[0:12]) \"\($c.message | split("\n")[0])\" by \($c.author.name) <\($c.author.email)>"')
+          if [ -z "$missing" ]; then
+            echo "Every commit is signed off by its author."
+            exit 0
+          fi
+          while IFS= read -r commit; do
+            echo "::error::Commit $commit has no Signed-off-by line with its author's name and address."
+          done <<<"$missing"
+          {
+            echo "Each commit needs a Signed-off-by line with its author's name and address, under the Developer Certificate of Origin (https://developercertificate.org)."
+            echo "Sign a new commit off with \`git commit -s\`. For the commits already made, run \`git rebase --signoff origin/$GITHUB_BASE_REF\` and push again with \`git push --force-with-lease\`."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1

@@ -1,0 +1,54 @@
+Additional permission under GNU AGPL version 3 section 7: application store distribution
+
+As an additional permission under section 7 of the GNU Affero General Public
+License version 3, the copyright holders of YourCanvas grant you permission to
+convey the Program, or a work based on the Program, in object code form through
+an application distribution platform that is operated by a third party and open
+to many unrelated publishers (including without limitation the Apple App Store,
+the Mac App Store, Google Play and the Microsoft Store), notwithstanding
+sections 10 and 12 and notwithstanding that the platform's generally applicable
+terms of service, usage rules or technical measures impose the following
+restrictions on recipients' exercise of the rights granted by this License:
+
+  (a) limits on redistribution or further conveyance of the conveyed copy;
+  (b) limits on the number of devices or accounts on which it may be installed
+      or used;
+  (c) a requirement that recipients accept the platform operator's terms; and
+  (d) technical measures that control installation or execution of the
+      conveyed copy.
+
+This permission is granted provided that:
+
+  (1) you comply with this License in all other respects;
+  (2) the Corresponding Source of the exact version you convey is publicly
+      available, under this License with or without this permission, free of
+      charge, through a channel that does not impose those restrictions (for
+      example, a public source repository), for as long as you convey that
+      version through the platform; and
+  (3) the store listing or download page gives clear directions, next to the
+      offer of the object code, for obtaining that Corresponding Source.
+
+This permission covers only restrictions imposed by the platform operator. It
+does not allow you to impose any further restrictions of your own, and the
+platform's restrictions must not extend to the Corresponding Source obtained
+through the unrestricted channel, or to copies built from it and conveyed
+outside the platform.
+
+For a copy conveyed through such a platform, the requirement in section 6 to
+provide Installation Information does not apply to signing keys, certificates
+or other credentials that the platform operator issues or controls. You must
+still provide all other Installation Information that section 6 requires. This
+paragraph does not apply if you, or an entity under common control with you,
+operate the platform or make or sell the User Product.
+
+This permission covers only material whose copyright holders have granted it,
+and it does not and cannot grant permission for separately licensed components.
+
+If you use the covered material under a later version of the GNU Affero
+General Public License, as the license notice allows, this permission also
+applies. In that case, "this License" means the version you choose, and
+references to sections of version 3 refer to the corresponding sections, if
+any, of that version. All conditions and limits of this permission still apply.
+
+As provided in section 7, you may remove this additional permission from any
+copy of the Program, or any part of it, that you convey.

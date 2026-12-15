@@ -1,0 +1,57 @@
+Additional permission under GNU AGPL version 3 section 7: extensions
+
+As an additional permission under section 7 of the GNU Affero General Public
+License version 3, the copyright holders of YourCanvas grant the following.
+
+1. Definitions
+
+  "Interfaces" means the following, as published by the YourCanvas
+  maintainers in official YourCanvas releases:
+    (a) the YourCanvas protocol, as published under the MIT License (the
+        package @yourcanvas/protocol);
+    (b) the documented formats for sources, widgets, tasks and canvases,
+        including their schemas, the connection engine's client protocol,
+        the assistant engine's interface, and any other format or API that
+        the official documentation designates as an extension interface; and
+    (c) the Model Context Protocol, as used by the Program.
+  An interface that someone else adds or changes in a modified version of the
+  Program is not an Interface.
+
+  "Extension" means a work, such as a source, widget, canvas, MCP server, or
+  a client or service that communicates with the Program over the YourCanvas
+  protocol, that:
+    (i) interacts with the Program only through the Interfaces; and
+    (ii) does not contain, and is not adapted from, any part of the Program,
+         except parts that their copyright holders have independently licensed
+         under the MIT License or under other terms that permit that use
+         without relying on this permission.
+
+2. Permission
+
+You may create, run, convey and offer over a network an Extension under terms
+of your choice. To the extent that an Extension would otherwise be a work based
+on the Program, you may nevertheless do so, and you are not required to license
+the Extension under this License merely because it uses the Interfaces, is
+loaded, executed or displayed by the Program (including inside the Program's
+sandboxes), or is conveyed alongside or in aggregate with the Program.
+
+3. Limits
+
+This permission does not apply to the Program itself. Any part of the Program,
+and any modified version of it, remains subject to this License. Moving,
+extracting, adapting or repackaging material from the Program, including its
+user interface, does not make that material an Extension. This permission does
+not cover a work that depends on an interface you added to or changed in the
+Program. Any independent license that covers material in the Program remains
+available on its own terms.
+
+This permission covers only material whose copyright holders have granted it.
+
+If you use the covered material under a later version of the GNU Affero
+General Public License, as the license notice allows, this permission also
+applies. In that case, "this License" means the version you choose, and
+references to sections of version 3 refer to the corresponding sections, if
+any, of that version. All conditions and limits of this permission still apply.
+
+As provided in section 7, you may remove this additional permission from any
+copy of the Program, or any part of it, that you convey.

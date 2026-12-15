@@ -1,0 +1,728 @@
+{
+  "format": 2,
+  "serial": 4,
+  "widgets": [
+    {
+      "id": "inbox",
+      "files": [
+        {
+          "id": "inbox",
+          "version": 1,
+          "group": "day",
+          "wall": "lake-mcdonald",
+          "name": {
+            "en": "Your inbox",
+            "nl": "Je inbox"
+          },
+          "line": {
+            "en": "How many of the newest mails in your Gmail inbox are unread, every 15 minutes.",
+            "nl": "Hoeveel van de nieuwste mails in je Gmail-inbox ongelezen zijn, elk kwartier."
+          },
+          "sources": [
+            "gmail"
+          ],
+          "reads": [
+            {
+              "source": "gmail",
+              "operation": "inbox.list"
+            }
+          ],
+          "often": {
+            "freq": "minutely",
+            "interval": 15
+          },
+          "asks": {},
+          "tile": {
+            "shape": "figure",
+            "mapping": {
+              "value": {
+                "count": {
+                  "$from": "inbox",
+                  "items": "items",
+                  "where": {
+                    "field": "unread",
+                    "equals": true
+                  }
+                }
+              },
+              "label": {
+                "text": "unread"
+              },
+              "detail": {
+                "text": "in your inbox"
+              }
+            }
+          },
+          "sample": {
+            "inbox": {
+              "items": [
+                {
+                  "unread": true
+                },
+                {
+                  "unread": true
+                },
+                {
+                  "unread": true
+                },
+                {
+                  "unread": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "files": [
+        {
+          "id": "news",
+          "version": 1,
+          "group": "follow",
+          "wall": "sea-of-cloud",
+          "name": {
+            "en": "News from a feed",
+            "nl": "Nieuws uit een feed"
+          },
+          "line": {
+            "en": "The newest headlines of a news site you choose, every half hour.",
+            "nl": "De nieuwste koppen van een nieuwssite die je kiest, elk halfuur."
+          },
+          "sources": [
+            "feeds"
+          ],
+          "reads": [
+            {
+              "source": "feeds",
+              "operation": "items.list"
+            }
+          ],
+          "often": {
+            "freq": "minutely",
+            "interval": 30
+          },
+          "asks": {
+            "feed": {
+              "kind": "address",
+              "label": "The feed's address",
+              "sample": {
+                "value": "https://example.com/news.xml"
+              }
+            }
+          },
+          "tile": {
+            "shape": "list",
+            "mapping": {
+              "items": {
+                "$from": "feed",
+                "path": "items"
+              },
+              "limit": 4,
+              "row": {
+                "text": {
+                  "$item": "title",
+                  "as": "text"
+                },
+                "small": {
+                  "$item": "published",
+                  "as": "time"
+                }
+              }
+            }
+          },
+          "sample": {
+            "feed": {
+              "items": [
+                {
+                  "title": "Night trains to Vienna return from December",
+                  "published": "2026-11-26T08:35:00Z"
+                },
+                {
+                  "title": "Utrecht opens Europe's longest bike tunnel",
+                  "published": "2026-11-26T07:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "subreddit",
+      "files": [
+        {
+          "id": "subreddit",
+          "version": 1,
+          "group": "follow",
+          "wall": "city-blue-hour",
+          "name": {
+            "en": "A subreddit",
+            "nl": "Een subreddit"
+          },
+          "line": {
+            "en": "What a subreddit you pick talks about, every hour.",
+            "nl": "Waar een subreddit die je kiest over praat, elk uur."
+          },
+          "sources": [
+            "reddit"
+          ],
+          "reads": [
+            {
+              "source": "reddit",
+              "operation": "feed.list"
+            }
+          ],
+          "often": {
+            "freq": "hourly",
+            "interval": 1
+          },
+          "asks": {
+            "subreddit": {
+              "kind": "text",
+              "label": "Subreddit",
+              "sample": {
+                "value": "Utrecht"
+              }
+            }
+          },
+          "tile": {
+            "shape": "rows",
+            "mapping": {
+              "items": {
+                "$from": "posts",
+                "path": "items"
+              },
+              "limit": 4,
+              "row": {
+                "lead": {
+                  "$item": "score",
+                  "as": "number"
+                },
+                "text": {
+                  "$item": "title",
+                  "as": "text"
+                }
+              }
+            }
+          },
+          "sample": {
+            "posts": {
+              "items": [
+                {
+                  "score": 212,
+                  "title": "The bike tunnel under Centraal opens"
+                },
+                {
+                  "score": 96,
+                  "title": "Where to watch the fireworks"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "files": [
+        {
+          "id": "timeline",
+          "version": 1,
+          "group": "follow",
+          "wall": "misty-forest",
+          "name": {
+            "en": "Your X timeline",
+            "nl": "Je tijdlijn op X"
+          },
+          "line": {
+            "en": "The posts X puts first on your timeline, every hour.",
+            "nl": "De posts die X bovenaan je tijdlijn zet, elk uur."
+          },
+          "sources": [
+            "x"
+          ],
+          "reads": [
+            {
+              "source": "x",
+              "operation": "home.list"
+            }
+          ],
+          "often": {
+            "freq": "hourly",
+            "interval": 1
+          },
+          "asks": {},
+          "tile": {
+            "shape": "list",
+            "mapping": {
+              "items": {
+                "$from": "timeline",
+                "path": "items"
+              },
+              "limit": 4,
+              "row": {
+                "text": {
+                  "$item": "text",
+                  "as": "text"
+                },
+                "small": {
+                  "$item": "name",
+                  "as": "text"
+                }
+              }
+            }
+          },
+          "sample": {
+            "timeline": {
+              "items": [
+                {
+                  "text": "A2 closed tonight near Maarssen",
+                  "name": "Rijkswaterstaat"
+                },
+                {
+                  "text": "Utrecht wins the European cycling city award",
+                  "name": "Gemeente Utrecht"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "files": [
+        {
+          "id": "weather",
+          "version": 1,
+          "group": "day",
+          "wall": "valley-cloud",
+          "name": {
+            "en": "Weather",
+            "nl": "Het weer"
+          },
+          "line": {
+            "en": "The temperature where you are, fresh every hour.",
+            "nl": "De temperatuur waar je bent, elk uur vers."
+          },
+          "sources": [
+            "weather",
+            "places"
+          ],
+          "reads": [
+            {
+              "source": "weather",
+              "operation": "forecast.now"
+            }
+          ],
+          "often": {
+            "freq": "hourly",
+            "interval": 1
+          },
+          "asks": {
+            "place": {
+              "kind": "place",
+              "label": "Place",
+              "sample": {
+                "name": "Utrecht"
+              }
+            }
+          },
+          "tile": {
+            "shape": "figure",
+            "mapping": {
+              "value": {
+                "$from": "now",
+                "path": "temperature",
+                "as": "number",
+                "unit": "celsius"
+              },
+              "detail": {
+                "text": "{place.name}"
+              }
+            }
+          },
+          "sample": {
+            "now": {
+              "temperature": 11
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "air-quality",
+      "kind": "open",
+      "name": {
+        "en": "Air quality",
+        "nl": "Luchtkwaliteit"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "index.hours",
+          "title": {
+            "en": "Air quality near you, hour by hour",
+            "nl": "Luchtkwaliteit bij jou in de buurt, per uur"
+          }
+        }
+      ]
+    },
+    {
+      "id": "earthquakes",
+      "kind": "open",
+      "name": {
+        "en": "Earthquakes",
+        "nl": "Aardbevingen"
+      },
+      "countries": [
+        "NL",
+        "BE",
+        "DE"
+      ],
+      "reads": [
+        {
+          "id": "quakes.list",
+          "title": {
+            "en": "Earthquakes in and around the Netherlands",
+            "nl": "Aardbevingen in en rond Nederland"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exchange-rates",
+      "kind": "open",
+      "name": {
+        "en": "Euro exchange rates",
+        "nl": "Wisselkoersen van de euro"
+      },
+      "reads": [
+        {
+          "id": "rate.latest",
+          "title": {
+            "en": "The euro against a currency",
+            "nl": "De euro tegenover een andere munt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "feeds",
+      "kind": "open",
+      "name": {
+        "en": "Feeds",
+        "nl": "Nieuwsfeeds"
+      },
+      "reads": [
+        {
+          "id": "items.list",
+          "title": {
+            "en": "The newest items",
+            "nl": "De nieuwste berichten"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fuel-prices",
+      "kind": "open",
+      "name": {
+        "en": "Fuel prices",
+        "nl": "Brandstofprijzen"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "diesel.days",
+          "title": {
+            "en": "Diesel: the average pump price per day",
+            "nl": "Diesel: de gemiddelde pompprijs per dag"
+          }
+        },
+        {
+          "id": "euro95.days",
+          "title": {
+            "en": "Euro95: the average pump price per day",
+            "nl": "Euro95: de gemiddelde pompprijs per dag"
+          }
+        },
+        {
+          "id": "lpg.days",
+          "title": {
+            "en": "LPG: the average pump price per day",
+            "nl": "LPG: de gemiddelde pompprijs per dag"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gmail",
+      "kind": "signed-in",
+      "name": {
+        "en": "Gmail"
+      },
+      "reads": [
+        {
+          "id": "inbox.list",
+          "title": {
+            "en": "List inbox",
+            "nl": "Je inbox bekijken"
+          }
+        },
+        {
+          "id": "mail.open",
+          "title": {
+            "en": "Open a mail",
+            "nl": "Een mail openen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "house-prices",
+      "kind": "open",
+      "name": {
+        "en": "House prices",
+        "nl": "Huizenprijzen"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "change.months",
+          "title": {
+            "en": "How much dearer than a year before, per month",
+            "nl": "Hoeveel duurder dan een jaar eerder, per maand"
+          }
+        },
+        {
+          "id": "price.months",
+          "title": {
+            "en": "The average sale price per month",
+            "nl": "De gemiddelde verkoopprijs per maand"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mortgage-rate",
+      "kind": "open",
+      "name": {
+        "en": "Mortgage rate",
+        "nl": "Hypotheekrente"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "rate.latest",
+          "title": {
+            "en": "The average mortgage rate in the Netherlands",
+            "nl": "De gemiddelde hypotheekrente in Nederland"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outages",
+      "kind": "open",
+      "name": {
+        "en": "Power outages",
+        "nl": "Stroomstoringen"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "outages.list",
+          "title": {
+            "en": "Outages and work in your postcode area",
+            "nl": "Storingen en werkzaamheden in je postcodegebied"
+          }
+        }
+      ]
+    },
+    {
+      "id": "parliament",
+      "kind": "open",
+      "name": {
+        "en": "Tweede Kamer"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "agenda.list",
+          "title": {
+            "en": "What is on the agenda",
+            "nl": "Wat er op de agenda staat"
+          }
+        },
+        {
+          "id": "votes.list",
+          "title": {
+            "en": "The newest votes",
+            "nl": "De nieuwste stemmingen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "kind": "open",
+      "name": {
+        "en": "Places",
+        "nl": "Plaatsen"
+      },
+      "reads": [
+        {
+          "id": "place.lookup",
+          "title": {
+            "en": "Look up a place",
+            "nl": "Een plaats opzoeken"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reddit",
+      "kind": "signed-in",
+      "name": {
+        "en": "Reddit"
+      },
+      "reads": [
+        {
+          "id": "feed.list",
+          "title": {
+            "en": "List a feed",
+            "nl": "Een feed bekijken"
+          }
+        },
+        {
+          "id": "post.comments",
+          "title": {
+            "en": "List a post's comments",
+            "nl": "De reacties op een post bekijken"
+          }
+        },
+        {
+          "id": "search.list",
+          "title": {
+            "en": "Search posts",
+            "nl": "Posts zoeken"
+          }
+        }
+      ]
+    },
+    {
+      "id": "school-holidays",
+      "kind": "open",
+      "name": {
+        "en": "School holidays",
+        "nl": "Schoolvakanties"
+      },
+      "countries": [
+        "NL"
+      ],
+      "reads": [
+        {
+          "id": "holidays.list",
+          "title": {
+            "en": "School holidays per school year",
+            "nl": "Schoolvakanties per schooljaar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "kind": "open",
+      "name": {
+        "en": "Weather",
+        "nl": "Weer"
+      },
+      "reads": [
+        {
+          "id": "forecast.hours",
+          "title": {
+            "en": "The weather in the coming hours",
+            "nl": "Het weer de komende uren"
+          }
+        },
+        {
+          "id": "forecast.now",
+          "title": {
+            "en": "The weather now",
+            "nl": "Het weer nu"
+          }
+        },
+        {
+          "id": "sun.today",
+          "title": {
+            "en": "Sunrise and sunset today",
+            "nl": "Zonsopkomst en zonsondergang vandaag"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wikipedia",
+      "kind": "open",
+      "name": {
+        "en": "Wikipedia"
+      },
+      "reads": [
+        {
+          "id": "featured.today",
+          "title": {
+            "en": "Today's featured article",
+            "nl": "Het uitgelichte artikel van vandaag (Engelstalig)"
+          }
+        },
+        {
+          "id": "onthisday.list",
+          "title": {
+            "en": "On this day",
+            "nl": "Op deze dag (Engelstalig)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "x",
+      "kind": "signed-in",
+      "name": {
+        "en": "X"
+      },
+      "reads": [
+        {
+          "id": "home.list",
+          "title": {
+            "en": "List your timeline",
+            "nl": "Je tijdlijn bekijken"
+          }
+        },
+        {
+          "id": "profile.posts",
+          "title": {
+            "en": "List a profile's latest posts",
+            "nl": "De nieuwste posts van een profiel bekijken"
+          }
+        }
+      ]
+    }
+  ]
+}

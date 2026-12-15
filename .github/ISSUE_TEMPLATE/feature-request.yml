@@ -1,0 +1,17 @@
+name: Feature request
+description: An idea for Your Canvas.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Want a new site or service on your canvas? [Request a source](https://github.com/YourCanvas/yourcanvas-gallery/issues/new?template=request-source.yml) in the gallery instead.
+  - type: textarea
+    id: wanted
+    attributes:
+      label: What would you like to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How would it help you?

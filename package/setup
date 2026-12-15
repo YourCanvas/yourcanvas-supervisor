@@ -1,0 +1,45 @@
+#!/bin/sh
+here=$(cd "$(dirname "$0")" && pwd -P)
+for arg in "$@"; do
+  case $arg in -h | --help) "$here/node/bin/node" --version > /dev/null 2>&1 && exec "$here/node/bin/node" "$here/yourcanvas-supervisor/src/main.ts" setup "$@" ;; esac
+done
+GLIBC_FLOOR=2.34
+
+stop() {
+  printf '%s\n%s\n' "Your Canvas setup stopped before changing anything on this server:" "$1" >&2
+  exit 1
+}
+
+case $(od -An -tu2 -j18 -N2 "$here/node/bin/node" 2> /dev/null | tr -d ' ') in
+  183) package=aarch64 kind="64-bit ARM" name=arm64 ;;
+  62) package=x86_64 kind="64-bit Intel or AMD" name=x64 ;;
+  *) stop "This package is not whole: unpack it again." ;;
+esac
+machine=$(uname -m)
+if [ "$machine" != "$package" ]; then
+  case $machine in
+    aarch64 | arm64) stop "This package is for a $kind processor, and this server has a 64-bit ARM one: take the package for linux-arm64." ;;
+    x86_64 | amd64) stop "This package is for a $kind processor, and this server has a 64-bit Intel or AMD one: take the package for linux-x64." ;;
+    *) stop "This server's processor ($machine) is not one Your Canvas runs on: it needs 64-bit ARM (such as a Raspberry Pi 4 or 5) or 64-bit Intel or AMD." ;;
+  esac
+fi
+if [ "$(getconf LONG_BIT 2> /dev/null)" != 64 ]; then
+  stop "This server runs a 32-bit system on its 64-bit processor: Your Canvas needs a 64-bit one (on a Raspberry Pi, Ubuntu Server or Raspberry Pi OS for $name)."
+fi
+glibc=$(getconf GNU_LIBC_VERSION 2> /dev/null | sed -n 's/^glibc //p')
+if [ -z "$glibc" ]; then
+  stop "This server's system has no glibc (it may be Alpine, which has musl): Your Canvas needs glibc $GLIBC_FLOOR or later, as Ubuntu 22.04 and Debian 12 and later have."
+fi
+if ! awk -v have="$glibc" -v need="$GLIBC_FLOOR" 'BEGIN { split(have, h, "."); split(need, n, "."); exit !(h[1] > n[1] || (h[1] == n[1] && h[2] + 0 >= n[2] + 0)) }'; then
+  stop "This server's C library is glibc $glibc, older than the $GLIBC_FLOOR Your Canvas needs: Ubuntu 22.04 and Debian 12 and later have it."
+fi
+# In braces, so the line the shell says when Node dies of a signal (such as "Illegal instruction") is caught too.
+if ! started=$({ "$here/node/bin/node" --version; } 2>&1); then
+  missing=$(printf '%s\n' "$started" | sed -n 's/.*error while loading shared libraries: \([^:]*\): .*/\1/p' | head -n 1)
+  case $missing in
+    libatomic.so.1) stop "This server lacks libatomic.so.1, which the package's Node needs: install it (on Ubuntu or Debian: sudo apt install libatomic1), then run setup again." ;;
+    "") stop "The package's Node does not start on this server: $(printf '%s\n' "$started" | head -n 1)" ;;
+    *) stop "This server lacks $missing, which the package's Node needs: install the system package that has it, then run setup again." ;;
+  esac
+fi
+exec "$here/node/bin/node" "$here/yourcanvas-supervisor/src/main.ts" setup "$@"
