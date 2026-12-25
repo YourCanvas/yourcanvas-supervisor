@@ -117,10 +117,19 @@ test("a renewal that fails keeps the old certificate and says connect certificat
   await h.on();
   await until(async () => (await h.view()).state === "on");
   await until(() => h.relay.waiting() === 4);
-  const first = h.certificate();
+  let first = h.certificate();
   h.s.connect.dnsOut = true;
-  await h.ca.setWindow(leaf(first), new Date(Date.now() - 60_000), new Date(Date.now() - 1_000));
-  await until(async () => (await h.view()).reason?.code === "connect certificate not renewed");
+  const asked = h.s.connect.challenges.length;
+  const due = () => h.ca.setWindow(leaf(first), new Date(Date.now() - 60_000), new Date(Date.now() - 1_000));
+  await due();
+  await until(async () => {
+    // Pebble reuses a valid authorization once in a hundred orders, also at PEBBLE_AUTHZREUSE=0, and then renews without DNS.
+    if (h.certificate() !== first && h.s.connect.challenges.length === asked) {
+      first = h.certificate();
+      await due();
+    }
+    return (await h.view()).reason?.code === "connect certificate not renewed";
+  });
   const view = await h.view();
   assert.equal(view.state, "on");
   assert.equal(h.certificate(), first);
