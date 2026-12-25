@@ -97,8 +97,8 @@ the two machines' files; `install` keeps them in the first configuration, since 
 Node 26 from nodejs.org (not in Ubuntu), and pnpm:
 
 ```sh
-cd $Y && curl -fsSLO https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-arm64.tar.xz
-mkdir node && tar -xJf node-v26.13.1-linux-arm64.tar.xz -C node --strip-components 1 && rm node-v26.13.1-linux-arm64.tar.xz
+cd $Y && curl -fsSLO https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-arm64.tar.xz
+mkdir node && tar -xJf node-v26.15.1-linux-arm64.tar.xz -C node --strip-components 1 && rm node-v26.15.1-linux-arm64.tar.xz
 npm install -g --prefix $Y pnpm@12.21.0
 ```
 
