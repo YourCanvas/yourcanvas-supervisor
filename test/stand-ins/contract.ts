@@ -15,11 +15,20 @@ ajv.addSchema(require("@yourcanvas/protocol/contracts/task.schema.json"));
 ajv.addSchema(require("@yourcanvas/protocol/contracts/widget.schema.json"));
 ajv.addSchema(OPENAPI, "openapi");
 ajv.addSchema(INTERFACE);
-const ofOpenapi = (schema: object) => ajv.compile(JSON.parse(JSON.stringify(schema).replaceAll('"#/components/', '"openapi#/components/')));
-const ofInterface = (...pointer: string[]) => ajv.compile({ $ref: `${INTERFACE.$id}#/${pointer.map(encodeURIComponent).join("/")}` });
-const why = (check: ValidateFunction, data: unknown) => (check(data) ? undefined : ajv.errorsText(check.errors));
+type Check = () => ValidateFunction;
+const checks: Check[] = [];
+const onFirstUse = (schema: () => object): Check => {
+  let compiled: ValidateFunction | undefined;
+  const check = () => (compiled ??= ajv.compile(schema()));
+  checks.push(check);
+  return check;
+};
+export const compileAll = (): number => checks.map((check) => check()).length;
+const ofOpenapi = (schema: object) => onFirstUse(() => JSON.parse(JSON.stringify(schema).replaceAll('"#/components/', '"openapi#/components/')));
+const ofInterface = (...pointer: string[]) => onFirstUse(() => ({ $ref: `${INTERFACE.$id}#/${pointer.map(encodeURIComponent).join("/")}` }));
+const why = (check: Check, data: unknown) => (check()(data) ? undefined : ajv.errorsText(check().errors));
 
-type Answer = ValidateFunction | undefined | "not JSON";
+type Answer = Check | undefined | "not JSON";
 
 const ROUTES = Object.entries(OPENAPI.paths as Record<string, Record<string, any>>).flatMap(([template, ops]) =>
   Object.entries(ops).map(([method, op]) => ({
@@ -31,10 +40,10 @@ const ROUTES = Object.entries(OPENAPI.paths as Record<string, Record<string, any
       const json = response.content?.["application/json"];
       return [status, json?.schema ? ofOpenapi(json.schema) : json || !response.content ? undefined : "not JSON"];
     })) as Record<string, Answer>,
-    body: op.requestBody?.content?.["application/json"]?.schema && ofOpenapi(op.requestBody.content["application/json"].schema) as ValidateFunction | undefined,
+    body: op.requestBody?.content?.["application/json"]?.schema && ofOpenapi(op.requestBody.content["application/json"].schema) as Check | undefined,
   })),
 );
-const ENGINE_EVENTS: Record<string, ValidateFunction> = Object.fromEntries(
+const ENGINE_EVENTS: Record<string, Check> = Object.fromEntries(
   Object.entries(OPENAPI["x-events"] as Record<string, { schema: object }>).map(([type, e]) => [type, ofOpenapi(e.schema)]),
 );
 
@@ -47,7 +56,7 @@ const routeOf = (method: string, target: string) => {
 };
 
 export function engineBodyRefusal(method: string, target: string, body: Buffer): { error: string } | undefined {
-  const check = routeOf(method, target)?.body;
+  const check = routeOf(method, target)?.body?.();
   if (!check) return undefined;
   let parsed: unknown;
   try {
@@ -84,8 +93,9 @@ export function commandRefusal(command: unknown, input: unknown): { kind: "bad r
   if (typeof command !== "string" || !(command in COMMANDS)) {
     return { kind: "bad request", message: `There is no command ${JSON.stringify(command ?? "")}. The commands are: ${Object.keys(COMMANDS).join(", ")}.` };
   }
-  if (INPUTS[command]!(input)) return undefined;
-  const error = INPUTS[command]!.errors![0]!;
+  const check = INPUTS[command]!();
+  if (check(input)) return undefined;
+  const error = check.errors![0]!;
   return { kind: "bad request", message: `The input of ${command} does not match its schema: ${error.instancePath || "the input"} ${error.message}.` };
 }
 
