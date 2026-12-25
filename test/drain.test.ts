@@ -68,7 +68,7 @@ test("an update has the running supervisor hold new runs until the update's own 
   assert.deepEqual([another?.ok, another?.coded], [false, { code: "update busy" }], "a second update waits for the first");
   update.kill();
   await until(() => h.holds().at(-1) === false);
-  assert.match(h.log(), /The update did not take over, so the assistant engine starts new runs again\./);
+  await until(() => /The update did not take over, so the assistant engine starts new runs again\./.test(h.log()));
 });
 
 test("an update's hold goes with an assistant engine that no longer runs, once the update ended without taking over", { timeout: 30_000 }, async (t) => {

@@ -151,7 +151,7 @@ test("stopping while a key-list update is in flight asks the connection engine t
   const home = path.join(dir, "home");
   const supervisor = await startSupervisor({ home, configuration: testConfiguration(dir), machine: standInMachine(dir, { stopMs: 500 }) });
   t.after(() => supervisor.stop());
-  await until(() => reached(dir).some((r) => r.method === "PUT" && r.url === "/host/devices"));
+  await until(() => events(dir).some((e) => e.startsWith("connection engine took key list 1")));
   const port = readFileSync(path.join(dir, "port-0"), "utf8");
   await fetch(`http://127.0.0.1:${port}/stand-in/hold-keys`, { method: "POST" });
   await until(() => reached(dir).filter((r) => r.method === "PUT" && r.url === "/host/devices").length === 2);
