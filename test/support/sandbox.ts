@@ -47,11 +47,12 @@ if (!process.env.YCS_SANDBOX) {
     XDG_CACHE_HOME: path.join(home, ".cache"),
     APPDATA: path.join(home, "AppData", "Roaming"),
     LOCALAPPDATA: path.join(home, "AppData", "Local"),
+    NODE_COMPILE_CACHE: path.join(root, "compile-cache"),
     PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
   });
   process.once("exit", () => {
     const called = existsSync(calledFile(root)) ? readFileSync(calledFile(root), "utf8") : "";
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
     if (!called) return;
     process.stderr.write(`A test reached a command of the host it must never run:\n${called}`);
     process.exitCode = 1;

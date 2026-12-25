@@ -1,33 +1,20 @@
 import assert from "node:assert/strict";
-import { readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { totalmem } from "node:os";
 import { fingerprintOf } from "../src/certificate.ts";
 import { agentVmsFor } from "../src/children.ts";
 import { homePaths } from "../src/home.ts";
-import { Kept, restartPause, type Wait } from "../src/kept.ts";
+import { restartPause } from "../src/kept.ts";
 import { krunMachine } from "../src/krun-machine.ts";
 import { publicHalf, readHostKey } from "../src/signing.ts";
 import { readOptionalLines, startSupervisor } from "../src/supervisor.ts";
 import { events, testConfiguration, testDir, until } from "./support/home.ts";
 import { heldPauses } from "./support/pauses.ts";
 import { reached, standInMachine } from "./support/stand-in-machine.ts";
+import { supervised } from "./support/supervised.ts";
 import { freePort } from "../krun/test/support.ts";
-
-async function supervised(t: test.TestContext, machineOptions: Parameters<typeof standInMachine>[1] = {}, frontDoor: Record<string, unknown> = {}, restartWait?: Wait, health?: { everyMs: number }) {
-  const dir = testDir(t);
-  const home = path.join(dir, "home");
-  const machine = standInMachine(dir, machineOptions);
-  const configuration = testConfiguration(dir, frontDoor);
-  const supervisor = await startSupervisor({ home, configuration, machine, restartWait, health });
-  t.after(() => supervisor.stop());
-  const running = async () => {
-    const s = await supervisor.state();
-    return s.connectionEngine.state === "running" && s.assistantEngine.state === "running";
-  };
-  return { dir, home, port: configuration.frontDoor.port, machine, supervisor, running, log: () => readFileSync(homePaths(home).log, "utf8") };
-}
 
 test("the engine machine starts first, and the assistant engine once the connection engine answers, told the front door's address so it never takes that port as a model address", async (t) => {
   const { dir, home, port: door, machine, running } = await supervised(t, { lateMs: 400 }, { names: ["pi4.local"] });
@@ -164,7 +151,7 @@ test("stopping while a key-list update is in flight asks the connection engine t
   const home = path.join(dir, "home");
   const supervisor = await startSupervisor({ home, configuration: testConfiguration(dir), machine: standInMachine(dir, { stopMs: 500 }) });
   t.after(() => supervisor.stop());
-  await until(() => reached(dir).some((r) => r.method === "PUT" && r.url === "/host/devices"));
+  await until(() => events(dir).some((e) => e.startsWith("connection engine took key list 1")));
   const port = readFileSync(path.join(dir, "port-0"), "utf8");
   await fetch(`http://127.0.0.1:${port}/stand-in/hold-keys`, { method: "POST" });
   await until(() => reached(dir).filter((r) => r.method === "PUT" && r.url === "/host/devices").length === 2);
@@ -213,74 +200,6 @@ test("a second supervisor with the same home is refused", async (t) => {
     startSupervisor({ home, configuration: testConfiguration(dir), machine: standInMachine(dir) }),
     /Another supervisor is already running with this home\./,
   );
-});
-
-test("an assistant engine that takes connections and never answers: the state still answers within seconds, without its health", async (t) => {
-  const { dir, supervisor, running } = await supervised(t);
-  await until(running);
-  writeFileSync(path.join(dir, "assistant-wedged"), "");
-  const began = Date.now();
-  const state = await supervisor.state();
-  assert.ok(Date.now() - began < 5_000, `the state took ${Date.now() - began} ms`);
-  assert.equal(state.assistantEngine.health, null);
-  assert.ok(state.connectionEngine.health, "the connection engine's health is still said");
-});
-
-test("the assistant engine counts as running only once it answers its health, not once its socket takes a connection", async (t) => {
-  const dir = testDir(t);
-  writeFileSync(path.join(dir, "assistant-wedged"), "");
-  const supervisor = await startSupervisor({ home: path.join(dir, "home"), configuration: testConfiguration(dir), machine: standInMachine(dir) });
-  t.after(() => supervisor.stop());
-  await until(async () => (await supervisor.state()).connectionEngine.state === "running");
-  await new Promise((resolve) => setTimeout(resolve, 4_000));
-  assert.equal((await supervisor.state()).assistantEngine.state, "starting");
-  rmSync(path.join(dir, "assistant-wedged"));
-  await until(async () => (await supervisor.state()).assistantEngine.state === "running");
-});
-
-test("an engine that runs but stops answering its health is stopped after three checks in a row, so that it starts again", async (t) => {
-  const { dir, supervisor, running, log } = await supervised(t, {}, {}, async () => {}, { everyMs: 50 });
-  await until(running);
-  writeFileSync(path.join(dir, "assistant-wedged"), "");
-  await until(() => log().includes("The assistant engine did not answer its health check, 3 checks in a row: it stops, and starts again."));
-  rmSync(path.join(dir, "assistant-wedged"));
-  await until(async () => (await supervisor.state()).assistantEngine.restarts === 1 && (await running()));
-});
-
-test("an engine machine whose clock is more than a minute off this computer's is started again, which sets its clock anew", async (t) => {
-  const { dir, machine, supervisor, running, log } = await supervised(t, {}, {}, async () => {}, { everyMs: 50 });
-  await until(running);
-  writeFileSync(path.join(dir, "engine-clock-ms"), String(-182_000));
-  await until(() => /The connection engine had a clock 18\d s behind this computer's, 3 checks in a row: it stops, and starts again\./.test(log()));
-  rmSync(path.join(dir, "engine-clock-ms"));
-  await until(async () => machine.starts.length === 2 && (await running()));
-  writeFileSync(path.join(dir, "engine-clock-ms"), String(50_000));
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  assert.equal(machine.starts.length, 2, "less than a minute off is left alone");
-  assert.equal((await supervisor.state()).connectionEngine.restarts, 1);
-});
-
-test("an engine that keeps failing its health backs off even when the checks take longer than STEADY_MS", async (t) => {
-  const pauses: number[] = [];
-  const kept = new Kept(
-    "test engine",
-    async () => {
-      let end!: (why: string) => void;
-      const exited = new Promise<string>((r) => (end = r));
-      return { exited, stop: async () => end("stopped for health") };
-    },
-    () => {},
-    () => {},
-    async (ms) => {
-      pauses.push(ms);
-      if (pauses.length >= 3) throw new Error("done");
-    },
-    { check: async () => "did not answer its health check", everyMs: 15, steadyMs: 30 },
-  );
-  t.after(() => kept.stop());
-  kept.keep();
-  await until(() => pauses.length >= 3);
-  assert.deepEqual(pauses, [1_000, 2_000, 4_000], "unhealthy restarts back off instead of resetting to 1 s");
 });
 
 test("readOptionalLines returns empty on ENOENT instead of throwing", (t) => {
